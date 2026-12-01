@@ -18,7 +18,7 @@ def test_sec02_inyeccion_sql_busqueda(client, guardia, guardia_otra):
     client.post("/api/turnos", headers=guardia_otra)
     client.post("/api/accesos", headers=guardia_otra,
                 json={"rut": "12.345.678-5", "nombre": "Visita Condominio"})
-    payload = "x' OR '1'='1"
+    payload = "%' OR 1=1 --"
     r = client.get("/api/accesos/buscar", headers=guardia, query_string={"nombre": payload})
     assert r.status_code == 200
     assert r.get_json() == []          # no debe filtrar datos de la otra instalación
