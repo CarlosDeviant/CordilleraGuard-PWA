@@ -1,0 +1,116 @@
+============================= test session starts ==============================
+platform linux -- Python 3.13.18, pytest-9.1.1, pluggy-1.6.0
+rootdir: /home/claude/cordilleraguard
+plugins: anyio-4.15.1, platformdirs-4.13.5
+collected 25 items
+
+tests/test_funcionales.py ............                                   [ 48%]
+tests/test_seguridad.py .............                                    [100%]
+
+==================================== PASSES ====================================
+___________________________ test_cp03_login_y_roles ____________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+____________________________ test_cp04_turno_unico _____________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+________________________ test_cp05_control_acceso_hu03 _________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+_______________________ test_cp06_rut_invalido_rechazado _______________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+______________________ test_cp07_ronda_offline_sincroniza ______________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+__________________________ test_cp08_sync_idempotente __________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1 
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=3
+_______________________ test_cp09_alerta_severidad_alta ________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+_____________________ test_cp10_maquina_estados_incidente ______________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1 
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=3
+------------------------------ Captured log call -------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 INCIDENTE_ESTADO usuario=3 incidente=1 REPORTADO->EN_ATENCION
+WARNING  cordilleraguard.seguridad:app.py:81 INCIDENTE_ESTADO usuario=3 incidente=1 EN_ATENCION->RESUELTO
+WARNING  cordilleraguard.seguridad:app.py:81 INCIDENTE_ESTADO usuario=3 incidente=1 RESUELTO->CERRADO
+__________________________ test_cp11_acta_relevo_hu04 __________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+______________________ test_cp12_cumplimiento_rondas_hu05 ______________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1 
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=3
+__________________ test_sec01_idor_incidente_otra_instalacion __________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1 
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=4
+------------------------------ Captured log call -------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 ACCESO_DENEGADO usuario=4 incidente=1
+______________________ test_sec02_inyeccion_sql_busqueda _______________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1 
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=6
+_________________________ test_sec03_fuerza_bruta_pin __________________________
+------------------------------ Captured log call -------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_FALLIDO usuario=None rut=111111111 ip=127.0.0.1
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_FALLIDO usuario=None rut=111111111 ip=127.0.0.1
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_FALLIDO usuario=None rut=111111111 ip=127.0.0.1
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_FALLIDO usuario=None rut=111111111 ip=127.0.0.1
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_FALLIDO usuario=None rut=111111111 ip=127.0.0.1
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_BLOQUEADO usuario=1 rut=111111111
+_______________________ test_sec04_token_con_expiracion ________________________
+------------------------------ Captured log call -------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+__________________________ test_sec07_acta_inmutable ___________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1 
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=3
+_______________________ test_sec08_sin_traza_en_errores ________________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+________________________ test_sec09_cabeceras_seguridad ________________________
+------------------------------ Captured log call -------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+______________________ test_sec10_auditoria_login_fallido ______________________
+------------------------------ Captured log call -------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_FALLIDO usuario=None rut=111111111 ip=127.0.0.1
+_____________________ test_sec11_validacion_entrada_masiva _____________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1
+_____________________ test_sec13_idor_reporte_cumplimiento _____________________
+------------------------------ Captured log setup ------------------------------
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=1 
+WARNING  cordilleraguard.seguridad:app.py:81 LOGIN_OK usuario=4
+- generated xml file: /home/claude/cordilleraguard/evidencias/resultado_v1.1.xml -
+=========================== short test summary info ============================
+PASSED tests/test_funcionales.py::test_cp01_rut_modulo11
+PASSED tests/test_funcionales.py::test_cp02_patente_formatos_chilenos
+PASSED tests/test_funcionales.py::test_cp03_login_y_roles
+PASSED tests/test_funcionales.py::test_cp04_turno_unico
+PASSED tests/test_funcionales.py::test_cp05_control_acceso_hu03
+PASSED tests/test_funcionales.py::test_cp06_rut_invalido_rechazado
+PASSED tests/test_funcionales.py::test_cp07_ronda_offline_sincroniza
+PASSED tests/test_funcionales.py::test_cp08_sync_idempotente
+PASSED tests/test_funcionales.py::test_cp09_alerta_severidad_alta
+PASSED tests/test_funcionales.py::test_cp10_maquina_estados_incidente
+PASSED tests/test_funcionales.py::test_cp11_acta_relevo_hu04
+PASSED tests/test_funcionales.py::test_cp12_cumplimiento_rondas_hu05
+PASSED tests/test_seguridad.py::test_sec01_idor_incidente_otra_instalacion
+PASSED tests/test_seguridad.py::test_sec02_inyeccion_sql_busqueda
+PASSED tests/test_seguridad.py::test_sec03_fuerza_bruta_pin
+PASSED tests/test_seguridad.py::test_sec04_token_con_expiracion
+PASSED tests/test_seguridad.py::test_sec05_secreto_por_defecto
+PASSED tests/test_seguridad.py::test_sec06_alg_none
+PASSED tests/test_seguridad.py::test_sec07_acta_inmutable
+PASSED tests/test_seguridad.py::test_sec08_sin_traza_en_errores
+PASSED tests/test_seguridad.py::test_sec09_cabeceras_seguridad
+PASSED tests/test_seguridad.py::test_sec10_auditoria_login_fallido
+PASSED tests/test_seguridad.py::test_sec11_validacion_entrada_masiva
+PASSED tests/test_seguridad.py::test_sec12_token_expirado
+PASSED tests/test_seguridad.py::test_sec13_idor_reporte_cumplimiento
+============================== 25 passed in 9.86s ==============================

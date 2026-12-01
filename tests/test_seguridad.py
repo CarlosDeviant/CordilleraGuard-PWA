@@ -94,3 +94,21 @@ def test_sec11_validacion_entrada_masiva(client, guardia):
     r = client.post("/api/incidentes", headers=guardia,
                     json={"severidad": "BAJA", "descripcion": "A" * 20000})
     assert r.status_code == 422
+
+
+# ---------------- Pruebas de regresión agregadas en v1.1 ----------------
+def test_sec12_token_expirado(client, app):
+    """SEC-12 (A07): un token con 'exp' vencido se rechaza."""
+    from datetime import datetime, timedelta, timezone
+    vencido = jwt.encode({"sub": "3", "rol": "SUPERVISOR", "inst": 1,
+                          "exp": datetime.now(timezone.utc) - timedelta(minutes=1)},
+                         app.config["SECRET_KEY"], algorithm="HS256")
+    r = client.get("/api/actas/verificar", headers={"Authorization": "Bearer " + vencido})
+    assert r.status_code == 401
+
+
+def test_sec13_idor_reporte_cumplimiento(client, guardia, supervisor_otra):
+    """SEC-13 (A01): un supervisor no obtiene reportes de turnos de otra instalación."""
+    tid = client.post("/api/turnos", headers=guardia).get_json()["turno_id"]
+    r = client.get(f"/api/reportes/cumplimiento?turno_id={tid}", headers=supervisor_otra)
+    assert r.status_code == 404
