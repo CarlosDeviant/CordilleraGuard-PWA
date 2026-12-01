@@ -1,0 +1,1 @@
+Rendimiento local (200 solicitudes, Flask test client): incidente media 1.7 ms p95 1.9 ms | sync media 1.8 ms p95 2.0 ms
