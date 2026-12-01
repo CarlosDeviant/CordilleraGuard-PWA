@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="utf-8"?><testsuites name="pytest tests"><testsuite name="pytest" errors="0" failures="12" skipped="0" tests="23" time="9.490" timestamp="2026-12-01T18:48:42.282629-03:00" hostname="vm"><testcase classname="tests.test_funcionales" name="test_cp01_rut_modulo11" time="0.000" /><testcase classname="tests.test_funcionales" name="test_cp02_patente_formatos_chilenos" time="0.000" /><testcase classname="tests.test_funcionales" name="test_cp03_login_y_roles" time="0.434" /><testcase classname="tests.test_funcionales" name="test_cp04_turno_unico" time="0.411" /><testcase classname="tests.test_funcionales" name="test_cp05_control_acceso_hu03" time="0.411" /><testcase classname="tests.test_funcionales" name="test_cp06_rut_invalido_rechazado" time="0.407" /><testcase classname="tests.test_funcionales" name="test_cp07_ronda_offline_sincroniza" time="0.410" /><testcase classname="tests.test_funcionales" name="test_cp08_sync_idempotente" time="0.488"><failure message="assert 1 == 0">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+guardia = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjF9.pB0gnMKTHZ_giP2-tj2_GkwYMew59_SVqUdsuULu4Fk'}
+supervisor = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwicm9sIjoiU1VQRVJWSVNPUiIsImluc3QiOjF9.pzeLW1nFVWzXu8sCQh_mWfPqEPM9z6cIGDdJohxbGQ0'}
+
+    def test_cp08_sync_idempotente(client, guardia, supervisor):
+        """CP-08 (RNF-01): reenviar el mismo lote (reintento del Service Worker) no duplica registros."""
+        client.post("/api/turnos", headers=guardia)
+        lote = {"escaneos": [{"uuid": "b1", "codigo": "QLC-P02", "ts": "2026-11-30T03:00:00Z"}]}
+        client.post("/api/rondas/sync", headers=guardia, json=lote)
+        r = client.post("/api/rondas/sync", headers=guardia, json=lote)
+&gt;       assert r.get_json()["guardados"] == 0
+E       assert 1 == 0
+
+tests/test_funcionales.py:75: AssertionError</failure></testcase><testcase classname="tests.test_funcionales" name="test_cp09_alerta_severidad_alta" time="0.473"><failure message="assert 0 &gt;= 1">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+guardia = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjF9.pB0gnMKTHZ_giP2-tj2_GkwYMew59_SVqUdsuULu4Fk'}
+
+    def test_cp09_alerta_severidad_alta(client, guardia):
+        """CP-09 (RF-07): incidentes ALTA y CRITICA notifican al supervisor."""
+        client.post("/api/turnos", headers=guardia)
+        r = client.post("/api/incidentes", headers=guardia,
+                        json={"severidad": "ALTA", "descripcion": "Portón forzado"})
+        assert r.status_code == 201
+        import sqlite3
+        from flask import current_app  # noqa
+        db = sqlite3.connect(client.application.config["DATABASE"])
+        n = db.execute("SELECT COUNT(*) FROM notificacion WHERE incidente_id=?", (r.get_json()["id"],)).fetchone()[0]
+&gt;       assert n &gt;= 1
+E       assert 0 &gt;= 1
+
+tests/test_funcionales.py:88: AssertionError</failure></testcase><testcase classname="tests.test_funcionales" name="test_cp10_maquina_estados_incidente" time="0.503" /><testcase classname="tests.test_funcionales" name="test_cp11_acta_relevo_hu04" time="0.527" /><testcase classname="tests.test_funcionales" name="test_cp12_cumplimiento_rondas_hu05" time="0.444" /><testcase classname="tests.test_seguridad" name="test_sec01_idor_incidente_otra_instalacion" time="0.439"><failure message="assert 200 in (403, 404)&#10; +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+guardia = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjF9.pB0gnMKTHZ_giP2-tj2_GkwYMew59_SVqUdsuULu4Fk'}
+supervisor_otra = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI0Iiwicm9sIjoiU1VQRVJWSVNPUiIsImluc3QiOjJ9._OrhrlkuT5iIaLdZQFKYq1_ANpAjAiM_Z9Ky781eSnE'}
+
+    def test_sec01_idor_incidente_otra_instalacion(client, guardia, supervisor_otra):
+        """SEC-01 (A01 Pérdida de Control de Acceso): un supervisor de otra instalación
+        no debe leer incidentes ajenos (IDOR/BOLA)."""
+        client.post("/api/turnos", headers=guardia)
+        iid = client.post("/api/incidentes", headers=guardia,
+                          json={"severidad": "ALTA", "descripcion": "Robo de cables"}).get_json()["id"]
+        r = client.get(f"/api/incidentes/{iid}", headers=supervisor_otra)
+&gt;       assert r.status_code in (403, 404)
+E       assert 200 in (403, 404)
+E        +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code
+
+tests/test_seguridad.py:13: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec02_inyeccion_sql_busqueda" time="0.466"><failure message="AssertionError: assert [{'id': 1, 'i... '123456785'}] == []&#10;  &#10;  Left contains one more item: {'id': 1, 'ingreso': '2026-12-01T21:48:47.727462+00:00', 'nombre': 'Visita Condominio', 'rut': '123456785'}&#10;  Use -v to get more diff">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+guardia = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjF9.pB0gnMKTHZ_giP2-tj2_GkwYMew59_SVqUdsuULu4Fk'}
+guardia_otra = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI2Iiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjJ9.L-2v0HBj7C70j1M2ar9YuyFf7adL3ZmGf45cmlM0hBk'}
+
+    def test_sec02_inyeccion_sql_busqueda(client, guardia, guardia_otra):
+        """SEC-02 (A05 Inyección): el parámetro de búsqueda no debe alterar la consulta SQL."""
+        client.post("/api/turnos", headers=guardia_otra)
+        client.post("/api/accesos", headers=guardia_otra,
+                    json={"rut": "12.345.678-5", "nombre": "Visita Condominio"})
+        payload = "%' OR 1=1 --"
+        r = client.get("/api/accesos/buscar", headers=guardia, query_string={"nombre": payload})
+        assert r.status_code == 200
+&gt;       assert r.get_json() == []          # no debe filtrar datos de la otra instalación
+        ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       AssertionError: assert [{'id': 1, 'i... '123456785'}] == []
+E         
+E         Left contains one more item: {'id': 1, 'ingreso': '2026-12-01T21:48:47.727462+00:00', 'nombre': 'Visita Condominio', 'rut': '123456785'}
+E         Use -v to get more diff
+
+tests/test_seguridad.py:24: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec03_fuerza_bruta_pin" time="0.670"><failure message="assert 200 == 429&#10; +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+
+    def test_sec03_fuerza_bruta_pin(client):
+        """SEC-03 (A07 Fallas de Autenticación): bloqueo tras 5 intentos fallidos."""
+        for _ in range(5):
+            client.post("/api/auth/login", json={"rut": "11.111.111-1", "pin": "0000"})
+        r = client.post("/api/auth/login", json={"rut": "11.111.111-1", "pin": "1234"})
+&gt;       assert r.status_code == 429
+E       assert 200 == 429
+E        +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code
+
+tests/test_seguridad.py:32: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec04_token_con_expiracion" time="0.388"><failure message="AssertionError: assert ('exp' in {'sub': '1', 'rol': 'GUARDIA', 'inst': 1})">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+
+    def test_sec04_token_con_expiracion(client):
+        """SEC-04 (A07): el JWT emitido debe incluir 'exp' (sesión acotada)."""
+        tok = client.post("/api/auth/login", json={"rut": "11.111.111-1", "pin": "1234"}).get_json()["token"]
+        claims = jwt.decode(tok, options={"verify_signature": False})
+&gt;       assert "exp" in claims and claims["exp"] - time.time() &lt;= 8 * 3600 + 60
+E       AssertionError: assert ('exp' in {'sub': '1', 'rol': 'GUARDIA', 'inst': 1})
+
+tests/test_seguridad.py:39: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec05_secreto_por_defecto" time="0.330"><failure message="assert 200 == 401&#10; +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;, app = &lt;Flask 'api.app'&gt;
+
+    def test_sec05_secreto_por_defecto(client, app):
+        """SEC-05 (A04 Fallas Criptográficas / A02): no aceptar tokens firmados con secretos triviales."""
+        forjado = jwt.encode({"sub": "5", "rol": "ADMIN", "inst": None}, "cordillera123", algorithm="HS256")
+        r = client.get("/api/actas/verificar", headers={"Authorization": "Bearer " + forjado})
+&gt;       assert r.status_code == 401
+E       assert 200 == 401
+E        +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code
+
+tests/test_seguridad.py:46: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec06_alg_none" time="0.336" /><testcase classname="tests.test_seguridad" name="test_sec07_acta_inmutable" time="0.542"><failure message="assert 200 in (403, 404, 405)&#10; +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+guardia = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjF9.pB0gnMKTHZ_giP2-tj2_GkwYMew59_SVqUdsuULu4Fk'}
+supervisor = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIzIiwicm9sIjoiU1VQRVJWSVNPUiIsImluc3QiOjF9.pzeLW1nFVWzXu8sCQh_mWfPqEPM9z6cIGDdJohxbGQ0'}
+
+    def test_sec07_acta_inmutable(client, guardia, supervisor):
+        """SEC-07 (A08 Integridad de Datos, RNF-03): el acta no puede modificarse."""
+        client.post("/api/turnos", headers=guardia)
+        aid = client.post("/api/turnos/cerrar", headers=guardia,
+                          json={"rut_entrante": "22.222.222-2", "pin_entrante": "5678"}).get_json()["acta_id"]
+        r = client.put(f"/api/actas/{aid}", headers=supervisor, json={"incidentes_abiertos": 0})
+&gt;       assert r.status_code in (403, 404, 405)
+E       assert 200 in (403, 404, 405)
+E        +  where 200 = &lt;WrapperTestResponse streamed [200 OK]&gt;.status_code
+
+tests/test_seguridad.py:62: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec08_sin_traza_en_errores" time="0.457"><failure message="assert 500 in (400, 409, 422)&#10; +  where 500 = &lt;WrapperTestResponse 2786 bytes [500 INTERNAL SERVER ERROR]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+guardia = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjF9.pB0gnMKTHZ_giP2-tj2_GkwYMew59_SVqUdsuULu4Fk'}
+
+    def test_sec08_sin_traza_en_errores(client, guardia):
+        """SEC-08 (A10 Manejo de Condiciones Excepcionales / A02): un error no expone stack trace."""
+        r = client.post("/api/incidentes", headers=guardia, data="no-json", content_type="application/json")
+        body = r.get_json() or {}
+&gt;       assert r.status_code in (400, 409, 422)
+E       assert 500 in (400, 409, 422)
+E        +  where 500 = &lt;WrapperTestResponse 2786 bytes [500 INTERNAL SERVER ERROR]&gt;.status_code
+
+tests/test_seguridad.py:70: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec09_cabeceras_seguridad" time="0.442"><failure message="AssertionError: Content-Security-Policy&#10;assert 'Content-Security-Policy' in Headers([('Content-Type', 'application/json'), ('Content-Length', '158')])&#10; +  where Headers([('Content-Type', 'application/json'), ('Content-Length', '158')]) = &lt;WrapperTestResponse streamed [200 OK]&gt;.headers">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+
+    def test_sec09_cabeceras_seguridad(client):
+        """SEC-09 (A02 Configuración de Seguridad Incorrecta): cabeceras HTTP defensivas."""
+        r = client.post("/api/auth/login", json={"rut": "11.111.111-1", "pin": "1234"})
+        for h in ("Content-Security-Policy", "X-Content-Type-Options", "Strict-Transport-Security",
+                  "X-Frame-Options", "Referrer-Policy"):
+&gt;           assert h in r.headers, h
+E           AssertionError: Content-Security-Policy
+E           assert 'Content-Security-Policy' in Headers([('Content-Type', 'application/json'), ('Content-Length', '158')])
+E            +  where Headers([('Content-Type', 'application/json'), ('Content-Length', '158')]) = &lt;WrapperTestResponse streamed [200 OK]&gt;.headers
+
+tests/test_seguridad.py:79: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec10_auditoria_login_fallido" time="0.422"><failure message="assert 0 == 1">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;, app = &lt;Flask 'api.app'&gt;
+
+    def test_sec10_auditoria_login_fallido(client, app):
+        """SEC-10 (A09 Fallas de Registro y Alerta): los intentos fallidos quedan auditados."""
+        client.post("/api/auth/login", json={"rut": "11.111.111-1", "pin": "9999"})
+        import sqlite3
+        db = sqlite3.connect(app.config["DATABASE"])
+        n = db.execute("SELECT COUNT(*) FROM auditoria WHERE evento='LOGIN_FALLIDO'").fetchone()[0]
+&gt;       assert n == 1
+E       assert 0 == 1
+
+tests/test_seguridad.py:88: AssertionError</failure></testcase><testcase classname="tests.test_seguridad" name="test_sec11_validacion_entrada_masiva" time="0.428"><failure message="assert 201 == 422&#10; +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code">client = &lt;FlaskClient &lt;Flask 'api.app'&gt;&gt;
+guardia = {'Authorization': 'Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxIiwicm9sIjoiR1VBUkRJQSIsImluc3QiOjF9.pB0gnMKTHZ_giP2-tj2_GkwYMew59_SVqUdsuULu4Fk'}
+
+    def test_sec11_validacion_entrada_masiva(client, guardia):
+        """SEC-11 (A06 Diseño Inseguro): descripción excesiva o lote de sync gigante se rechaza."""
+        client.post("/api/turnos", headers=guardia)
+        r = client.post("/api/incidentes", headers=guardia,
+                        json={"severidad": "BAJA", "descripcion": "A" * 20000})
+&gt;       assert r.status_code == 422
+E       assert 201 == 422
+E        +  where 201 = &lt;WrapperTestResponse streamed [201 CREATED]&gt;.status_code
+
+tests/test_seguridad.py:96: AssertionError</failure></testcase></testsuite></testsuites>
